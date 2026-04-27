@@ -43,8 +43,8 @@
 
 ## 技术架构：
 
-1. 纯 Python，采用模块化设计
-2. 涉及的标准库：
+1. 核心逻辑围绕 Python，页面渲染涉及 HTML/CSS/JS，采用模块化设计
+2. 涉及的 Python 标准库：
 - **文件和目录操作**：os, pathlib, glob, shutil, tempfile, zipfile
 - **数据格式与编码**：json, html, re
 - **日期与时间**：datetime
