@@ -1,0 +1,170 @@
+[
+    {
+        "id": "chat-1",
+        "title": "Conversation 1",
+        "inserted_at": "2026-03-01T00:00:00.000000+08:00",
+        "updated_at": "2026-03-02T00:00:00.000000+08:00",
+        "mapping": {
+            "1": {
+                "id": "1",
+                "parent": "root",
+                "children": ["2", "3"],
+                "message": {
+                    "files": [],
+                    "model": "deepseek-reasoner",
+                    "inserted_at": "2026-03-01T00:00:00.000000+08:00",
+                    "fragments": [
+                        {
+                            "type": "REQUEST",
+                            "content": "Which came first, the chicken or the egg?"
+                        }
+                    ]
+                }
+            },
+            "2": {
+                "id": "2",
+                "parent": "1",
+                "children": [],
+                "message": {
+                    "files": [],
+                    "model": "deepseek-reasoner",
+                    "inserted_at": "2026-03-01T00:00:00.000000+08:00",
+                    "fragments": [
+                        {
+                            "type": "THINK",
+                            "content": "The model is thinking..."
+                        },
+                        {
+                            "type": "RESPONSE",
+                            "content": "The egg."
+                        }
+                    ]
+                }
+            },
+            "3": {
+                "id": "3",
+                "parent": "1",
+                "children": [],
+                "message": {
+                    "files": [],
+                    "model": "deepseek-chat",
+                    "inserted_at": "2026-03-02T00:00:00.000000+08:00",
+                    "fragments": [
+                        {
+                            "type": "RESPONSE",
+                            "content": "Actually, it's a paradox and there is no definitive answer."
+                        }
+                    ]
+                }
+            },
+            "root": {
+                "id": "root",
+                "parent": "null",
+                "children": ["1"],
+                "message": null
+            }
+        }
+    },
+    {
+        "id": "chat-2a",
+        "title": "Conversation 2",
+        "inserted_at": "2026-03-01T00:00:00.000000+08:00",
+        "updated_at": "2026-03-01T00:00:00.000000+08:00",
+        "mapping": {
+            "1": {
+                "id": "1",
+                "parent": "root",
+                "children": ["2"],
+                "message": {
+                    "files": [
+                        {
+                            "id": "file-a",
+                            "file_name": "picture.png"
+                        }
+                    ],
+                    "model": "deepseek-chat",
+                    "inserted_at": "2026-03-01T00:00:00.000000+08:00",
+                    "fragments": [
+                        {
+                            "type": "REQUEST",
+                            "content": "What is in the picture?"
+                        }
+                    ]
+                }
+            },
+            "2": {
+                "id": "2",
+                "parent": "1",
+                "children": [],
+                "message": {
+                    "files": [],
+                    "model": "deepseek-chat",
+                    "inserted_at": "2026-03-01T00:00:00.000000+08:00",
+                    "fragments": [
+                        {
+                            "type": "RESPONSE",
+                            "content": "Sorry, but I can't identify the picture."
+                        }
+                    ]
+                }
+            },
+            "root": {
+                "id": "root",
+                "parent": "null",
+                "children": ["1"],
+                "message": null
+            }
+        }
+    },
+    {
+        "id": "chat-2b",
+        "title": "Conversation 2",
+        "inserted_at": "2026-03-02T00:00:00.000000+08:00",
+        "updated_at": "2026-03-02T00:00:00.000000+08:00",
+        "mapping": {
+            "1": {
+                "id": "1",
+                "parent": "root",
+                "children": ["2"],
+                "message": {
+                    "files": [
+                        {
+                            "id": "file-b",
+                            "file_name": "file.txt"
+                        }
+                    ],
+                    "model": "deepseek-chat",
+                    "inserted_at": "2026-03-02T00:00:00.000000+08:00",
+                    "fragments": [
+                        {
+                            "type": "REQUEST",
+                            "content": "What is in the file?"
+                        }
+                    ]
+                }
+            },
+            "2": {
+                "id": "2",
+                "parent": "1",
+                "children": [],
+                "message": {
+                    "files": [],
+                    "model": "deepseek-chat",
+                    "inserted_at": "2026-03-02T00:00:00.000000+08:00",
+                    "fragments": [
+                        {
+                            "type": "RESPONSE",
+                            "content": "There seems no content in the file."
+                        }
+                    ]
+                }
+            },
+            "root": {
+                "id": "root",
+                "parent": "null",
+                "children": ["1"],
+                "message": null
+            }
+        }
+    }
+]

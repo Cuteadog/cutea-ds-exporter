@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversation 2</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+    <style>
+        /* 原有所有样式（从原代码复制） */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 1px solid #e1e8f0;
+        }
+        .header {
+            background: linear-gradient(90deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 25px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+        }
+        .meta-info {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+        .conversation-container {
+            display: block;
+            padding: 30px;
+        }
+        .message {
+            display: flex;
+            margin-bottom: 25px;
+            animation: fadeIn 0.4s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 15px;
+            flex-shrink: 0;
+            text-shadow: 0 0 2px rgba(0,0,0,0.5);
+        }
+        .user-message .avatar {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        }
+        .think .avatar {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+        }
+        .search .avatar {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        .bubble {
+            background: #f8fafc;
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            min-width: 85%;
+            max-width: 85%;
+            position: relative;
+        }
+        .user-bubble {
+            background: #f8fafc;
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            min-width: 0;
+            max-width: 85%;
+            position: relative;
+        }
+        .user-message {
+            flex-direction: row-reverse;
+        }
+        .user-message .avatar {
+            margin-right: 0;
+            margin-left: 15px;
+        }
+        .user-message .user-bubble {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border-top-right-radius: 5px;
+        }
+        .sender {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #4f46e5;
+        }
+        .user-message .sender {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .think .sender, .search .sender {
+            color: #6b7280;
+        }
+        .sender-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            min-height: 24px;
+        }
+        .sender-header .sender {
+            margin-bottom: 0;
+        }
+        .toggle-btn {
+            background: rgba(124, 58, 237, 0.1);
+            color: #7c3aed;
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            gap: 5px;
+            transition: all 0.2s;
+            align-items: center;
+            justify-content: center;
+            min-width: 100px;
+            white-space: nowrap;
+            box-sizing: border-box;
+        }
+        .toggle-btn:hover {
+            background: rgba(124, 58, 237, 0.2);
+        }
+        .toggle-btn .toggle-icon {
+            font-size: 10px;
+            transition: transform 0.3s;
+        }
+        .content {
+            line-height: 1.6;
+            font-size: 15px;
+        }
+        .user-message .content {
+            color: rgba(255, 255, 255, 0.95);
+            word-wrap: break-word;
+        }
+        .user-text {
+            margin-bottom: 12px;
+        }
+        .user-files {
+            margin-top: 15px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.3);
+            padding-top: 15px;
+        }
+        .user-message .files-header {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 13px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .file-item:last-child {
+            margin-bottom: 0;
+        }
+        .file-icon {
+            font-size: 20px;
+            margin-right: 12px;
+            opacity: 0.9;
+        }
+        .user-message .file-name {
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 500;
+        }
+        .user-message .file-preview {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 2px;
+        }
+        .think-content, .search-results {
+            overflow: hidden;
+            transition: all 0.3s ease-out;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            max-width: 100%;
+        }
+        .think-content > *, .search-results > * {
+            max-width: 100%;
+            overflow-wrap: break-word;
+        }
+        .think-content.collapsed, .search-results.collapsed {
+            display: none;
+        }
+        .think-content.expanded, .search-results.expanded {
+            display: block;
+        }
+        .think-content {
+            line-height: 1.6;
+            background: #f1f5f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #475569;
+            border-left: 4px solid #94a3b8;
+            max-height: none !important;
+        }
+        .search-stats {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .search-result {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .search-result:last-child {
+            border-bottom: none;
+        }
+        .citation-link {
+            text-decoration: none;
+            color: #6b7280;
+            font-weight: bold;
+            margin: 0 2px;
+        }
+        .citation-link:hover {
+            text-decoration: underline;
+        }
+        .result-index {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-right: 12px;
+            min-width: 20px;
+            font-weight: 600;
+        }
+        .result-main {
+            flex: 1;
+        }
+        .result-title {
+            margin-bottom: 6px;
+        }
+        .result-title a {
+            color: #1d4ed8;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+        .result-title a:hover {
+            text-decoration: underline;
+        }
+        .result-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+        }
+        .result-domain {
+            background: #e0e7ff;
+            color: #4f46e5;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+        .result-url {
+            color: #64748b;
+            text-decoration: none;
+            font-family: monospace;
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .result-url:hover {
+            color: #1d4ed8;
+            text-decoration: underline;
+        }
+        .footer {
+            padding: 20px 30px;
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        .no-messages {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+            font-style: italic;
+        }
+        .path-info {
+            background: #f0f9ff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 25px;
+            border: 1px solid #e0f2fe;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .path-info-text {
+            font-size: 14px;
+            color: #0369a1;
+        }
+        .path-length {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .message-time {
+            color: #d8e5ed;
+            font-size: 12px;
+            font-weight: normal;
+            margin-left: 8px;
+            opacity: 0.8;
+        }
+        .sidebar-toggle {
+            opacity: 0.8;
+            position: fixed;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 60px;
+            background: #4f46e5;
+            color: white;
+            border-radius: 18px 0 0 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: -2px 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transition: right 0.3s;
+        }
+        .sidebar-toggle:hover {
+            background: #7c3aed;
+        }
+        .question-sidebar {
+            position: fixed;
+            right: -30%;
+            top: 0;
+            width: 30%;
+            height: 100%;
+            background: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            z-index: 1001;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #e2e8f0;
+        }
+        .question-sidebar.open {
+            right: 0;
+        }
+        .sidebar-header {
+            padding: 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+        .sidebar-header button {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #64748b;
+        }
+        .sidebar-header button:hover {
+            color: #334155;
+        }
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+        .sidebar-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f8fafc;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            border: 1px solid #e2e8f0;
+            word-break: break-word;
+        }
+        .sidebar-item:hover {
+            background: #e2e8f0;
+        }
+        
+            .math-inline {
+                font-size: 1.1em;
+                background-color: #f8f9fa;
+                padding: 2px 4px;
+                border-radius: 4px;
+                border: 1px solid #dee2e6;
+                font-family: "KaTeX_Math", "Times New Roman", serif;
+            }
+            
+            .math-block {
+                max-width: 100%;
+                text-align: center;
+                margin: 1.5em 0;
+                padding: 1em;
+                background-color: #f8f9fa;
+                border-radius: 8px;
+                border: 1px solid #dee2e6;
+                overflow-x: auto;
+            }
+            
+            .katex-display {
+                margin: 1em 0 !important;
+                padding: 0.5em !important;
+                overflow-x: auto;
+            }
+            
+            pre {
+                background-color: #f8f9fa;
+                border: 1px solid #dee2e6;
+                border-radius: 6px;
+                padding: 1em;
+                overflow-x: auto;
+                font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+                font-size: 0.9em;
+                white-space: pre;
+                max-width: 100%;
+            }
+            
+            code {
+                background-color: #f8f9fa;
+                padding: 2px 0px;
+                border-radius: 4px;
+                font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+                font-size: 0.9em;
+                border: 1px solid #e9ecef;
+            }
+            
+            blockquote {
+                border-left: 4px solid #4f46e5;
+                padding-left: 1em;
+                margin: 1em 0;
+                color: #6b7280;
+                font-style: italic;
+                background-color: #f9fafb;
+                padding: 1em;
+                border-radius: 0 8px 8px 0;
+                word-wrap: break-word;
+                white-space: normal;
+            }
+            
+            h1, h2, h3, h4, h5, h6 {
+                color: #1f2937;
+                margin-top: 1.5em;
+                margin-bottom: 0.5em;
+                font-weight: 600;
+            }
+            
+            h1 { font-size: 1.8em; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.3em; }
+            h2 { font-size: 1.5em; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.2em; }
+            h3 { font-size: 1.3em; }
+            h4 { font-size: 1.1em; }
+            h5 { font-size: 1em; }
+            h6 { font-size: 0.9em; }
+            
+            ul, ol {
+                padding-left: 2em;
+                margin: 1em 0;
+                white-space: normal;
+            }
+            
+            li {
+                margin-bottom: 0.5em;
+                line-height: 1.6;
+                white-space: normal;
+            }
+            
+            strong {
+                color: #1e40af;
+                font-weight: 600;
+            }
+            
+            em {
+                color: #7c3aed;
+                font-style: italic;
+            }
+            
+            del {
+                color: #9ca3af;
+                text-decoration: line-through;
+            }
+            
+            p {
+                margin-bottom: 1em;
+                line-height: 1.6;
+            }
+            
+            .content h1, .content h2, .content h3 {
+                margin-top: 1em;
+            }
+            
+            .table-container {
+                max-width: 100%;
+                overflow-x: auto;
+                margin: 15px 0;
+                border-radius: 8px;
+                border: 1px solid #e2e8f0;
+            }
+            
+            .modern-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 14px;
+            }
+            
+            .modern-table th {
+                background: #f8fafc;
+                padding: 12px 15px;
+                text-align: left;
+                font-weight: 600;
+                color: #334155;
+                border-bottom: 2px solid #e2e8f0;
+            }
+            
+            .modern-table td {
+                padding: 12px 15px;
+                border-bottom: 1px solid #f1f5f9;
+                color: #475569;
+            }
+            
+            .modern-table tr:hover {
+                background: #f8fafc;
+            }
+            
+            .modern-table tr:last-child td {
+                border-bottom: none;
+            }
+
+            @media (max-width: 600px) {
+                .modern-table th,
+                .modern-table td {
+                    padding: 8px 10px;
+                    font-size: 12px;
+                }
+
+
+                .math-block {
+                    padding: 0.8em;
+                    font-size: 0.9em;
+                }
+
+                .math-inline {
+                    font-size: 1em;
+                }
+
+                pre {
+                    font-size: 0.8em;
+                    padding: 0.8em;
+                }
+            }
+            
+        
+            /* 代码块包装器 */
+            .code-block-wrapper {
+                margin: 1.5em 0;
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                overflow: hidden;
+                background: #f8fafc;
+            }
+            
+            /* 代码块顶栏 */
+            .code-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 6px 12px;
+                background: #f1f5f9;
+                border-bottom: 1px solid #e2e8f0;
+                font-family: 'Consolas', 'Monaco', monospace;
+                font-size: 0.9em;
+            }
+            
+            .code-lang {
+                color: #334155;
+                font-weight: 500;
+                text-transform: lowercase;
+            }
+            
+            .copy-code-btn {
+                transition: background 0.2s;
+                cursor: pointer;
+                background: transparent;
+                border: none;
+                color: #4f46e5;
+                font-size: 0.9em;
+                padding: 4px 12px;
+                border-radius: 4px;
+            }
+            .copy-code-btn:hover {
+                background: #e2e8f0;
+            }
+            
+            /* 代码块专用 pre 样式 */
+            .code-block-wrapper pre {
+                margin: 0;
+                border: none;
+                border-radius: 0;
+                background: transparent;
+            }
+            
+            /* 适配移动端 */
+            @media (max-width: 600px) {
+                .code-header {
+                    padding: 4px 8px;
+                    font-size: 0.8em;
+                }
+                .copy-code-btn {
+                    padding: 2px 8px;
+                }
+            }
+            
+        
+            /* 隐藏 Mermaid 自动生成的错误元素 */
+            div[id^="dmermaid-"] {
+                width: 0;
+                height: 0;
+                overflow: hidden;
+                opacity: 0;
+                pointer-events: none;
+            }
+            
+            /* 图表容器 */
+            .mermaid-container {
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                margin: 1.5em 0;
+                background: #f8fafc;
+                width: 100%;
+                height: 500px;
+                display: flex;
+                flex-direction: column;
+            }
+            
+            /* 控制栏 */
+            .mermaid-controls {
+                padding: 8px 12px;
+                background: #f1f5f9;
+                border-bottom: 1px solid #e2e8f0;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-shrink: 0;
+            }
+            
+            .control-left, .control-right {
+                display: flex;
+                gap: 8px;
+            }
+            
+            .mermaid-controls button {
+                cursor: pointer;
+                padding: 4px 12px;
+                font-size: 12px;
+                border: 1px solid #cbd5e1;
+                background: white;
+                border-radius: 4px;
+            }
+            
+            .mermaid-controls button:hover {
+                background: #e2e8f0;
+            }
+            
+            .mermaid-controls button.active {
+                background: #3b82f6;
+                color: white;
+                border-color: #2563eb;
+            }
+            
+            /* 内容区域（占据剩余空间） */
+            .mermaid-content-area {
+                flex: 1;
+                display: flex;
+                min-height: 0;
+            }
+            
+            /* SVG 包装层：支持触摸手势和滚动 */
+            .mermaid-svg-wrapper {
+                flex: 1;
+                overflow: auto;
+                padding: 16px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                background: white;
+                touch-action: none;        /* 阻止浏览器手势干扰 */
+            }
+            
+            .mermaid-svg-wrapper svg {
+                transition: transform 0.2s ease;
+                cursor: grab;
+                user-select: none;
+                width: auto !important;
+                height: auto !important;
+                display: block;
+                max-width: 100%;
+                max-height: 100%;
+                transform-origin: 0 0;
+            }
+            
+            .mermaid-svg-wrapper svg:active {
+                cursor: grabbing;
+            }
+            
+            /* 代码包装层 */
+            .mermaid-code-wrapper {
+                flex: 1;
+                overflow: auto;
+                background: white;
+                padding: 16px;
+                display: none;
+            }
+            
+            .mermaid-code {
+                margin: 0;
+                font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
+                font-size: 14px;
+                line-height: 1.5;
+                white-space: pre-wrap;
+                word-break: break-word;
+                color: #1e293b;
+            }
+            
+            /* 错误叠加容器 */
+            .mermaid-fallback-container {
+                position: relative;
+                margin: 1.5em 0;
+                border-radius: 4px;
+                overflow: hidden;
+            }
+            
+            .mermaid-error-background {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                pointer-events: none;
+                opacity: 0.3;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .mermaid-error-background > div {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 10px;
+                background: #ffeeee;
+                border: 1px solid #ffaaaa;
+                border-radius: 4px;
+                font-family: sans-serif;
+            }
+            
+            .mermaid-fallback {
+                position: relative;
+                background: rgba(255, 255, 255, 0.9);
+                border: 1px solid #ccc;
+                padding: 10px;
+                font-family: monospace;
+                white-space: pre-wrap;
+                text-align: left;
+                font-size: 14px;
+                border-radius: 4px;
+                margin: 0;
+                z-index: 1;
+            }
+            
+            /* 移动端适配 */
+            @media (max-width: 600px) {
+                .mermaid-container {
+                    height: 400px;  /* 固定高度 */
+                }
+            
+                /* 隐藏按钮文字，只显示图标 */
+                .mermaid-controls .btn-label {
+                    display: none;
+                }
+            
+                /* 调整按钮间距和内边距 */
+                .mermaid-controls button {
+                    padding: 4px 8px;
+                    font-size: 14px;
+                }
+            
+                .control-right {
+                    gap: 4px;
+                }
+            
+                /* 重置图标稍微调大一点 */
+                .zoom-reset .btn-icon {
+                    font-size: 16px;
+                    line-height: 1;
+                }
+            }
+            
+        /* 分支控件样式 */
+        
+    .branch-control {
+        position: absolute;
+        top: 5px;
+        right: 10px;
+        background: rgba(255,255,255,0.9);
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        padding: 2px 8px;
+        font-size: 12px;
+        display: flex;
+        gap: 5px;
+        z-index: 10;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .branch-control button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #4f46e5;
+        font-weight: bold;
+        padding: 0 4px;
+        font-size: 14px;
+        line-height: 1;
+    }
+    .branch-control button.disabled {
+        color: #ccc;
+        cursor: not-allowed;
+    }
+    .branch-control span {
+        color: #333;
+        font-weight: 500;
+    }
+    .message .bubble, .message .user-bubble {
+        position: relative;
+    }
+    
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @media (max-width: 600px) {
+            body {
+                padding: 0;
+            }
+            ul, ol {
+                padding-left: 1em;
+            }
+            li {
+                margin-bottom: 0.3em;
+            }
+            .container {
+                border-radius: 12px;
+            }
+            .header {
+                padding: 20px;
+            }
+            .header h1 {
+                font-size: 20px;
+            }
+            .meta-info {
+                gap: 8px;
+            }
+            .meta-item {
+                padding: 2px 8px;
+                font-size: 12px;
+            }
+            .conversation-container {
+                padding: 10px;
+            }
+            .message {
+                margin-bottom: 15px;
+            }
+            .avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 16px;
+                margin-right: 8px;
+            }
+            .user-message .avatar {
+                margin-left: 8px;
+                margin-right: 0;
+            }
+            .bubble {
+                padding: 12px;
+                min-width: 87%;
+                max-width: 87%;
+            }
+            .user-bubble {
+                padding: 12px;
+                min-width: 0;
+                max-width: 87%;
+            }
+            .sender {
+                font-size: 13px;
+            }
+            .sender-header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+            }
+            .toggle-btn {
+                min-width: auto;
+                padding: 2px 8px;
+                font-size: 11px;
+            }
+            .content {
+                font-size: 14px;
+            }
+            .file-item {
+                padding: 8px;
+            }
+            .file-icon {
+                font-size: 18px;
+                margin-right: 8px;
+            }
+            .file-name {
+                font-size: 13px;
+            }
+            .file-preview {
+                font-size: 11px;
+            }
+            .think-content {
+                padding: 12px;
+                font-size: 13px;
+            }
+            .result-index {
+                margin-bottom: 4px;
+            }
+            .result-meta {
+                flex-wrap: wrap;
+            }
+            .result-url {
+                max-width: 100%;
+                white-space: normal;
+                word-break: break-all;
+            }
+            .modern-table th,
+            .modern-table td {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            .question-sidebar {
+                width: 80%;
+                right: -80%;
+            }
+            .sidebar-toggle {
+                width: 30px;
+                height: 50px;
+                font-size: 20px;
+            }
+            .math-block {
+                padding: 0.8em;
+                font-size: 0.9em;
+            }
+            .math-inline {
+                font-size: 1em;
+            }
+            pre {
+                font-size: 0.8em;
+                padding: 0.8em;
+            }
+            .footer {
+                padding: 15px;
+                font-size: 12px;
+            }
+            .path-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-comments"></i> Conversation 2</h1>
+            <div class="meta-info">
+                <div class="meta-item">
+                    <i class="far fa-calendar"></i>
+                    <span>2026-03-01</span>
+                </div>
+                <div class="meta-item">
+                    <i class="far fa-clock"></i>
+                    <span>00:00:00</span>
+                </div>
+                <div class="meta-item" style="max-width: 400px; overflow: hidden;">
+                    <i class="fas fa-hashtag"></i>
+                    <span title="chat-2a">chat-2a</span>
+                </div>
+                
+            </div>
+        </div>
+
+        <div class="conversation-container" id="conversation-container">
+            <!-- 动态填充 -->
+            <div class="no-messages" id="loading-placeholder">加载中...</div>
+        </div>
+
+        <!-- 右侧提问列表侧边栏 -->
+        <div class="sidebar-toggle" id="sidebarToggle">❮</div>
+        <div class="question-sidebar" id="questionSidebar">
+            <div class="sidebar-header">
+                <span>提问列表</span>
+                <button class="close-sidebar" id="closeSidebar">✕</button>
+            </div>
+            <div class="sidebar-content" id="sidebarContent"></div>
+        </div>
+
+        <div class="footer">
+            <p>生成于 2026-04-25 15:43:26 | DeepSeek对话导出工具（分支增强版）</p>
+        </div>
+    </div>
+
+    
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+        
+    
+        <script>
+        function loadMermaid() {
+            const script = document.createElement('script');
+            script.src = 'https://unpkg.zhimg.com/mermaid@11/dist/mermaid.min.js';
+            script.onload = async () => {
+                mermaid.initialize({
+                    startOnLoad: false,
+                    theme: 'default',
+                    fontSize: 14,
+                    securityLevel: 'loose',
+                    htmlLabels: true
+                });
+                await renderAllMermaid();
+            };
+            script.onerror = () => console.error('Mermaid 库加载失败');
+            document.head.appendChild(script);
+        }
+    
+        async function renderAllMermaid() {
+            const elements = document.querySelectorAll('.mermaid');
+            for (let i = 0; i < elements.length; i++) {
+                const el = elements[i];
+                const originalText = el.textContent.trim();
+                if (!originalText) continue;
+    
+                try {
+                    const parseResult = await mermaid.parse(originalText, { suppressErrors: true });
+                    if (!parseResult) throw new Error('Syntax error in text');
+    
+                    const id = `mermaid-${Date.now()}-${i}`;
+                    const { svg } = await mermaid.render(id, originalText);
+                    wrapWithControls(el, svg, originalText);
+                } catch (err) {
+                    handleMermaidError(el, err);
+                }
+            }
+        }
+    
+        function handleMermaidError(el, err) {
+            const fallbackContainer = document.createElement('div');
+            fallbackContainer.className = 'mermaid-fallback-container';
+    
+            const errorBg = document.createElement('div');
+            errorBg.className = 'mermaid-error-background';
+            errorBg.innerHTML = `
+                <div>
+                    <span style="font-size:20px;">💣</span>
+                    <div>
+                        <div style="font-weight:bold;">Syntax error in text</div>
+                        <div style="font-size:12px;">mermaid version 11.12.3</div>
+                    </div>
+                </div>
+            `;
+    
+            const foregroundPre = document.createElement('pre');
+            foregroundPre.className = 'mermaid-fallback';
+            foregroundPre.textContent = el.textContent.trim();
+    
+            fallbackContainer.appendChild(errorBg);
+            fallbackContainer.appendChild(foregroundPre);
+            el.parentNode.replaceChild(fallbackContainer, el);
+        }
+    
+        function wrapWithControls(originalElement, svgString, originalText) {
+            const container = document.createElement('div');
+            container.className = 'mermaid-container';
+    
+            // 控制栏
+            const controls = document.createElement('div');
+            controls.className = 'mermaid-controls';
+    
+            const leftGroup = document.createElement('div');
+            leftGroup.className = 'control-left';
+            leftGroup.innerHTML = `
+                <button class="show-chart active">图表</button>
+                <button class="show-code">代码</button>
+            `;
+    
+            const rightGroup = document.createElement('div');
+            rightGroup.className = 'control-right';
+            rightGroup.innerHTML = `
+                <button class="zoom-in" title="放大"><span class="btn-icon">+</span><span class="btn-label">放大</span></button>
+                <button class="zoom-out" title="缩小"><span class="btn-icon">−</span><span class="btn-label">缩小</span></button>
+                <button class="zoom-reset" title="重置"><span class="btn-icon">↺</span><span class="btn-label">重置</span></button>
+            `;
+    
+            controls.appendChild(leftGroup);
+            controls.appendChild(rightGroup);
+    
+            // 内容区域
+            const contentArea = document.createElement('div');
+            contentArea.className = 'mermaid-content-area';
+    
+            // SVG 包装层
+            const svgWrapper = document.createElement('div');
+            svgWrapper.className = 'mermaid-svg-wrapper';
+            svgWrapper.innerHTML = svgString;
+            const svg = svgWrapper.querySelector('svg');
+            svg.removeAttribute('width');
+            svg.removeAttribute('height');
+            svg.style.maxWidth = '100%';
+            svg.style.maxHeight = '100%';
+            svg.style.display = 'block';
+            svg.style.transform = 'translate(0px, 0px) scale(1)';
+            svg.style.transformOrigin = '0 0';
+            svg.style.cursor = 'grab';
+            svg.style.userSelect = 'none';
+    
+            // 代码层
+            const codeWrapper = document.createElement('div');
+            codeWrapper.className = 'mermaid-code-wrapper';
+            codeWrapper.style.display = 'none';
+            const codePre = document.createElement('pre');
+            codePre.className = 'mermaid-code';
+            codePre.textContent = originalText;
+            codeWrapper.appendChild(codePre);
+    
+            contentArea.appendChild(svgWrapper);
+            contentArea.appendChild(codeWrapper);
+    
+            container.appendChild(controls);
+            container.appendChild(contentArea);
+    
+            // 缩放与平移状态
+            let scale = 1.0;
+            let translateX = 0;
+            let translateY = 0;
+            let isDragging = false;
+            let startX, startY, startTranslateX, startTranslateY;
+    
+            function applyTransform() {
+                svg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+            }
+    
+            // ---------- 鼠标拖动（电脑端） ----------
+            svg.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                e.preventDefault();
+                svg.style.cursor = 'grabbing';
+                isDragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                startTranslateX = translateX;
+                startTranslateY = translateY;
+            });
+    
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                e.preventDefault();
+                const dx = (e.clientX - startX) * 1;   // 灵敏度可调
+                const dy = (e.clientY - startY) * 1;
+                translateX = startTranslateX + dx;
+                translateY = startTranslateY + dy;
+                applyTransform();
+            });
+    
+            document.addEventListener('mouseup', () => {
+                if (isDragging) {
+                    isDragging = false;
+                    svg.style.cursor = 'grab';
+                }
+            });
+    
+            // ---------- 触摸手势（手机端） ----------
+            let lastTouchDistance = 0;
+            let lastTouchX = 0, lastTouchY = 0;
+    
+            svgWrapper.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touches = e.touches;
+                if (touches.length === 2) {
+                    const dx = touches[0].clientX - touches[1].clientX;
+                    const dy = touches[0].clientY - touches[1].clientY;
+                    lastTouchDistance = Math.sqrt(dx * dx + dy * dy);
+                } else if (touches.length === 1) {
+                    lastTouchX = touches[0].clientX - translateX;
+                    lastTouchY = touches[0].clientY - translateY;
+                }
+            }, { passive: false });
+    
+            svgWrapper.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touches = e.touches;
+                if (touches.length === 2) {
+                    // 双指缩放
+                    const dx = (touches[0].clientX - touches[1].clientX) * 1;
+                    const dy = (touches[0].clientY - touches[1].clientY) * 1;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (lastTouchDistance > 0) {
+                        const delta = distance / lastTouchDistance;
+                        const newScale = scale * delta;
+                        if (newScale >= 0.5 && newScale <= 3.0) {
+                            const centerX = (touches[0].clientX + touches[1].clientX) / 2;
+                            const centerY = (touches[0].clientY + touches[1].clientY) / 2;
+                            const ratio = newScale / scale;
+                            translateX = centerX - (centerX - translateX) * ratio;
+                            translateY = centerY - (centerY - translateY) * ratio;
+                            scale = newScale;
+                            applyTransform();
+                        }
+                    }
+                    lastTouchDistance = distance;
+                } else if (touches.length === 1) {
+                    // 单指拖动
+                    translateX = (touches[0].clientX - lastTouchX) * 1;
+                    translateY = (touches[0].clientY - lastTouchY) * 1;
+                    applyTransform();
+                }
+            }, { passive: false });
+    
+            svgWrapper.addEventListener('touchend', (e) => {
+                if (e.touches.length < 2) lastTouchDistance = 0;
+            });
+    
+            // ---------- 缩放按钮 ----------
+            rightGroup.querySelector('.zoom-in').addEventListener('click', () => {
+                scale = Math.min(scale + 0.2, 3.0);
+                applyTransform();
+            });
+            rightGroup.querySelector('.zoom-out').addEventListener('click', () => {
+                scale = Math.max(scale - 0.2, 0.5);
+                applyTransform();
+            });
+            rightGroup.querySelector('.zoom-reset').addEventListener('click', () => {
+                scale = 1.0;
+                translateX = 0;
+                translateY = 0;
+                applyTransform();
+            });
+    
+            // ---------- 图表/代码切换 ----------
+            const showChartBtn = leftGroup.querySelector('.show-chart');
+            const showCodeBtn = leftGroup.querySelector('.show-code');
+            showChartBtn.addEventListener('click', () => {
+                showChartBtn.classList.add('active');
+                showCodeBtn.classList.remove('active');
+                svgWrapper.style.display = 'flex';
+                codeWrapper.style.display = 'none';
+            });
+            showCodeBtn.addEventListener('click', () => {
+                showCodeBtn.classList.add('active');
+                showChartBtn.classList.remove('active');
+                svgWrapper.style.display = 'none';
+                codeWrapper.style.display = 'block';
+            });
+    
+            originalElement.parentNode.replaceChild(container, originalElement);
+        }
+    
+        loadMermaid();
+        </script>
+        
+
+    <script>
+        // ---------- 嵌入数据 ----------
+        var conversationNodes = {"1": {"id": "1", "parent": "root", "children": ["2"], "rendered": ["\n                <div class=\"message user-message\" data-node-id=\"1\" id=\"user-msg-1\">\n                    <div class=\"avatar\">\n    <?xml version=\"1.0\" standalone=\"no\"?>\n    <!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\n    <svg t=\"1772515442033\" class=\"icon\" viewBox=\"0 0 1036 1024\" version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\" p-id=\"1696\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"18.2\" height=\"22.4\">\n    <path d=\"M231.633593 295.165243c0-153.595317 124.940454-278.535771 278.537807-278.535771 153.595317 0 278.535771 124.940454 278.535771 278.535771 0 153.60448-124.940454 278.53068-278.535771 278.53068C356.574047 573.695923 231.633593 448.769723 231.633593 295.165243L231.633593 295.165243zM0 1014.090329c5.996914-67.351756 38.330358-306.001432 286.846943-433.813074 61.63687 48.382571 139.069346 77.514946 223.325474 77.514946 84.715315 0 162.56727-29.428658 224.36908-78.30605 249.591753 127.274058 279.721917 364.250911 285.801301 434.597051C1018.86037 1015.51676 1.473266 1014.201308 0 1014.090329L0 1014.090329zM0 1014.090329\" fill=\"#DDDDDD\" p-id=\"1697\">\n    </path></svg>\n    </div>\n                    <div class=\"user-bubble no-math\">\n                        <div class=\"sender\">用户 <span class=\"message-time\">03-01 00:00</span></div>\n                        <div class=\"content\"><div class=\"user-text\">What is in the picture?</div><div class=\"user-files\"><div class=\"files-header\">📎 附件：</div>\n                        <div class=\"file-item image-file\">\n                            <div class=\"file-icon\">🖼️</div>\n                            <div class=\"file-info\">\n                                <div class=\"file-name\">picture.png</div>\n                                <div class=\"file-preview\">[图片文件]</div>\n                            </div>\n                        </div>\n                        </div></div>\n                    </div>\n                </div>\n                "], "preview": "What is in the picture?", "is_user": true, "timestamp": "2026-03-01T00:00:00.000000+08:00"}, "2": {"id": "2", "parent": "1", "children": [], "rendered": ["\n                <div class=\"message ai-message\" data-node-id=\"2\">\n                    <div class=\"avatar\">\n    <svg fill=\"currentColor\" fill-rule=\"evenodd\" width=\"1.05em\" height=\"1.05em\" style=\"flex:none;line-height:1\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\">\n    <path fill=\"#DDDDDD\" d=\"M23.748 4.482c-.254-.124-.364.113-.512.234-.051.039-.094.09-.137.136-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.156-.708-.311-.955-.65-.172-.241-.219-.51-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.093.172.187.129.323-.082.28-.18.552-.266.833-.055.179-.137.217-.329.14a5.526 5.526 0 01-1.736-1.18c-.857-.828-1.631-1.742-2.597-2.458a11.365 11.365 0 00-.689-.471c-.985-.957.13-1.743.388-1.836.27-.098.093-.432-.779-.428-.872.004-1.67.295-2.687.684a3.055 3.055 0 01-.465.137 9.597 9.597 0 00-2.883-.102c-1.885.21-3.39 1.102-4.497 2.623C.082 8.606-.231 10.684.152 12.85c.403 2.284 1.569 4.175 3.36 5.653 1.858 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.133-.284 4.994-1.86.47.234.962.327 1.78.397.63.059 1.236-.03 1.705-.128.735-.156.684-.837.419-.961-2.155-1.004-1.682-.595-2.113-.926 1.096-1.296 2.746-2.642 3.392-7.003.05-.347.007-.565 0-.845-.004-.17.035-.237.23-.256a4.173 4.173 0 001.545-.475c1.396-.763 1.96-2.015 2.093-3.517.02-.23-.004-.467-.247-.588zM11.581 18c-2.089-1.642-3.102-2.183-3.52-2.16-.392.024-.321.471-.235.763.09.288.207.486.371.739.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.167-1.361-.802-2.5-1.86-3.301-3.307-.774-1.393-1.224-2.887-1.298-4.482-.02-.386.093-.522.477-.592a4.696 4.696 0 011.529-.039c2.132.312 3.946 1.265 5.468 2.774.868.86 1.525 1.887 2.202 2.891.72 1.066 1.494 2.082 2.48 2.914.348.292.625.514.891.677-.802.09-2.14.11-3.054-.614zm1-6.44a.306.306 0 01.415-.287.302.302 0 01.2.288.306.306 0 01-.31.307.303.303 0 01-.304-.308zm3.11 1.596c-.2.081-.399.151-.59.16a1.245 1.245 0 01-.798-.254c-.274-.23-.47-.358-.552-.758a1.73 1.73 0 01.016-.588c.07-.327-.008-.537-.239-.727-.187-.156-.426-.199-.688-.199a.559.559 0 01-.254-.078c-.11-.054-.2-.19-.114-.358.028-.054.16-.186.192-.21.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.391.451.462.576.685.914.176.265.336.537.445.848.067.195-.019.354-.25.452z\">\n    </path></svg>\n    </div>\n                    <div class=\"bubble\">\n                        <div class=\"sender\">DeepSeek</div>\n                        <div class=\"content\"><p>Sorry, but I can&#x27;t identify the picture.</p></div>\n                    </div>\n                </div>\n                "], "preview": "", "is_user": false, "timestamp": "2026-03-01T00:00:00.000000+08:00"}};
+        var rootChildren = ["1"];
+        var initialPath = ["1", "2"];
+
+        // ---------- 辅助函数 ----------
+        function findLatestPathFromNode(startNodeId) {
+            var path = [startNodeId];
+            var current = startNodeId;
+            while (true) {
+                var node = conversationNodes[current];
+                if (!node || !node.children || node.children.length === 0) break;
+                // 选择时间戳最新的子节点
+                var children = node.children;
+                var latestChild = children[0];
+                var latestTime = conversationNodes[latestChild].timestamp;
+                for (var i = 1; i < children.length; i++) {
+                    var child = children[i];
+                    var time = conversationNodes[child].timestamp;
+                    if (time > latestTime) {
+                        latestChild = child;
+                        latestTime = time;
+                    }
+                }
+                path.push(latestChild);
+                current = latestChild;
+            }
+            return path;
+        }
+
+        function getParentNodeId(nodeId) {
+            return conversationNodes[nodeId] ? conversationNodes[nodeId].parent : null;
+        }
+
+        function getNodeIndexInParent(nodeId) {
+            var parentId = getParentNodeId(nodeId);
+            if (!parentId) {
+                // 根的直接孩子，从rootChildren中找
+                return rootChildren.indexOf(nodeId);
+            }
+            var parent = conversationNodes[parentId];
+            if (parent && parent.children) {
+                return parent.children.indexOf(nodeId);
+            }
+            return -1;
+        }
+
+        // ---------- 渲染当前路径 ----------
+        function renderPath(path) {
+            var container = document.getElementById('conversation-container');
+            container.innerHTML = ''; // 清空
+
+            if (!path || path.length === 0) {
+                container.innerHTML = '<p class="no-messages">暂无对话内容</p>';
+                updateSidebar([]);
+                return;
+            }
+
+            // 依次插入每个节点的消息
+            path.forEach(function(nodeId) {
+                var node = conversationNodes[nodeId];
+                if (node && node.rendered) {
+                    node.rendered.forEach(function(html) {
+                        container.insertAdjacentHTML('beforeend', html);
+                    });
+                }
+            });
+
+            // 更新侧边栏
+            updateSidebar(path);
+
+            // 添加分支控件
+            addBranchControls(path);
+
+            // 重新渲染数学公式
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '\\(', right: '\\)', display: false},
+                        {left: '\\[', right: '\\]', display: true},
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    ignoredClasses: ['no-math'],
+                    throwOnError: false,
+                    strict: false
+                });
+            }
+
+            // 重新渲染Mermaid
+            if (typeof renderAllMermaid === 'function') {
+                renderAllMermaid();
+            }
+        }
+
+        // ---------- 添加分支切换控件 ----------
+        function addBranchControls(path) {
+            path.forEach(function(nodeId, index) {
+                var node = conversationNodes[nodeId];
+                if (!node) return;
+                var parentId = getParentNodeId(nodeId);
+                var childrenList = parentId ? (conversationNodes[parentId] ? conversationNodes[parentId].children : null) : rootChildren;
+                if (childrenList && childrenList.length > 1) {
+                    // 当前节点在父节点中的位置
+                    var currentIdx = childrenList.indexOf(nodeId);
+                    var total = childrenList.length;
+                    if (currentIdx === -1) return; // 异常
+
+                    // 找到该节点的第一个消息气泡
+                    var firstMsg = document.querySelector(`.message[data-node-id="${nodeId}"]`);
+                    if (!firstMsg) return;
+                    var bubble = firstMsg.querySelector('.bubble, .user-bubble');
+                    if (!bubble) return;
+
+                    // 创建控件
+                    var control = document.createElement('div');
+                    control.className = 'branch-control';
+
+                    // 左箭头
+                    var leftBtn = document.createElement('button');
+                    leftBtn.innerHTML = '←';
+                    leftBtn.className = currentIdx === 0 ? 'disabled' : '';
+                    leftBtn.disabled = currentIdx === 0;
+                    leftBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        if (currentIdx === 0) return;
+                        var newChildId = childrenList[currentIdx - 1];
+                        // 新路径 = 前缀 + 从新节点开始的最新路径
+                        var prefix = path.slice(0, index); // 不包含当前节点？应该包含当前节点之前的，但不包含当前节点？当前节点将被替换
+                        // 实际上应该保留当前节点之前的节点，然后从当前节点的父节点切换到新分支，当前节点及其之后被替换
+                        // 当前节点在路径中的位置是index，我们需要保留path[0..index-1]，然后加上新节点及其后续
+                        var newPath = path.slice(0, index); // 前缀（不含当前节点）
+                        newPath.push(newChildId);
+                        var following = findLatestPathFromNode(newChildId);
+                        // 如果following包含起始节点（已加），需去除重复
+                        if (following[0] === newChildId) {
+                            following = following.slice(1);
+                        }
+                        newPath = newPath.concat(following);
+                        renderPath(newPath);
+                    });
+
+                    // 当前序号显示
+                    var span = document.createElement('span');
+                    span.textContent = `${currentIdx+1}/${total}`;
+
+                    // 右箭头
+                    var rightBtn = document.createElement('button');
+                    rightBtn.innerHTML = '→';
+                    rightBtn.className = currentIdx === total-1 ? 'disabled' : '';
+                    rightBtn.disabled = currentIdx === total-1;
+                    rightBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        if (currentIdx === total-1) return;
+                        var newChildId = childrenList[currentIdx + 1];
+                        var newPath = path.slice(0, index);
+                        newPath.push(newChildId);
+                        var following = findLatestPathFromNode(newChildId);
+                        if (following[0] === newChildId) {
+                            following = following.slice(1);
+                        }
+                        newPath = newPath.concat(following);
+                        renderPath(newPath);
+                    });
+
+                    control.appendChild(leftBtn);
+                    control.appendChild(span);
+                    control.appendChild(rightBtn);
+                    bubble.appendChild(control);
+                }
+            });
+        }
+
+        // ---------- 更新侧边栏 ----------
+        function updateSidebar(path) {
+            var sidebarContent = document.getElementById('sidebarContent');
+            if (!sidebarContent) return;
+            var userMessages = [];
+            path.forEach(function(nodeId) {
+                var node = conversationNodes[nodeId];
+                if (node && node.is_user && node.preview) {
+                    userMessages.push({id: 'user-msg-' + nodeId, text: node.preview});
+                }
+            });
+            if (userMessages.length === 0) {
+                sidebarContent.innerHTML = '<p style="color:#999; text-align:center;">暂无用户提问</p>';
+            } else {
+                var html = '';
+                userMessages.forEach(function(item) {
+                    html += `<div class="sidebar-item" data-id="${item.id}">${item.text}</div>`;
+                });
+                sidebarContent.innerHTML = html;
+                // 绑定点击滚动
+                sidebarContent.querySelectorAll('.sidebar-item').forEach(function(item) {
+                    item.addEventListener('click', function() {
+                        var id = this.getAttribute('data-id');
+                        var target = document.getElementById(id);
+                        if (target) {
+                            target.scrollIntoView({behavior: 'smooth', block: 'center'});
+                            target.style.transition = 'background 0.3s';
+                            target.style.background = '#fef9c3';
+                            setTimeout(function() {
+                                target.style.background = '';
+                            }, 1000);
+                        }
+                        // 移动端自动关闭侧边栏
+                        if (window.innerWidth <= 768) {
+                            document.getElementById('questionSidebar').classList.remove('open');
+                        }
+                    });
+                });
+            }
+        }
+
+        // ---------- 事件委托处理折叠按钮和代码复制 ----------
+        document.addEventListener('click', function(e) {
+            // 折叠按钮
+            var toggleBtn = e.target.closest('.toggle-btn');
+            if (toggleBtn) {
+                var targetId = toggleBtn.getAttribute('data-target');
+                var target = document.getElementById(targetId);
+                var currentState = toggleBtn.getAttribute('data-state');
+                if (currentState === 'collapsed') {
+                    target.classList.remove('collapsed');
+                    target.classList.add('expanded');
+                    target.style.display = 'block';
+                    toggleBtn.setAttribute('data-state', 'expanded');
+                    toggleBtn.querySelector('.toggle-icon').style.transform = 'rotate(180deg)';
+                    if (targetId.startsWith('think')) {
+                        toggleBtn.innerHTML = '<span class="toggle-icon">▲</span> 收起思考';
+                    } else if (targetId.startsWith('search')) {
+                        toggleBtn.innerHTML = '<span class="toggle-icon">▲</span> 收起结果';
+                    }
+                } else {
+                    target.classList.remove('expanded');
+                    target.classList.add('collapsed');
+                    target.style.display = 'none';
+                    toggleBtn.setAttribute('data-state', 'collapsed');
+                    toggleBtn.querySelector('.toggle-icon').style.transform = 'rotate(0deg)';
+                    if (targetId.startsWith('think')) {
+                        toggleBtn.innerHTML = '<span class="toggle-icon">▼</span> 展开思考';
+                    } else if (targetId.startsWith('search')) {
+                        var resultCount = target.querySelectorAll('.search-result').length;
+                        toggleBtn.innerHTML = '<span class="toggle-icon">▼</span> 显示' + resultCount + '个结果';
+                    }
+                }
+                return;
+            }
+
+            // 代码复制按钮
+            var copyBtn = e.target.closest('.copy-code-btn');
+            if (copyBtn) {
+                e.stopPropagation();
+                var wrapper = copyBtn.closest('.code-block-wrapper');
+                if (!wrapper) return;
+                var codeElement = wrapper.querySelector('code');
+                var code = codeElement.textContent;
+                navigator.clipboard.writeText(code).then(function() {
+                    var originalText = copyBtn.textContent;
+                    copyBtn.textContent = '✓ 已复制';
+                    setTimeout(function() {
+                        copyBtn.textContent = originalText;
+                    }, 2000);
+                }).catch(function(err) {
+                    console.error('复制失败:', err);
+                    alert('复制失败，请手动选择代码后按 Ctrl+C');
+                });
+                return;
+            }
+        });
+
+        // ---------- 侧边栏开关 ----------
+        document.addEventListener('DOMContentLoaded', function() {
+            var toggleBtn = document.getElementById('sidebarToggle');
+            var sidebar = document.getElementById('questionSidebar');
+            var closeBtn = document.getElementById('closeSidebar');
+            if (toggleBtn && sidebar && closeBtn) {
+                toggleBtn.addEventListener('click', function() {
+                    sidebar.classList.toggle('open');
+                });
+                closeBtn.addEventListener('click', function() {
+                    sidebar.classList.remove('open');
+                });
+                document.addEventListener('click', function(e) {
+                    if (!sidebar.contains(e.target) && !toggleBtn.contains(e.target) && sidebar.classList.contains('open')) {
+                        sidebar.classList.remove('open');
+                    }
+                });
+            }
+
+            // 初始渲染
+            if (initialPath && initialPath.length > 0) {
+                renderPath(initialPath);
+            } else {
+                document.getElementById('conversation-container').innerHTML = '<p class="no-messages">暂无对话内容</p>';
+            }
+        });
+    </script>
+</body>
+</html>

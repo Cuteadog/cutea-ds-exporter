@@ -1,2 +1,109 @@
-# cutea-ds-exporter
-Parses DeepSeek's JSON export and generates standalone HTML files. Supports mobile/computer and provides index management functionality.
+# Cuteadog's DeepSeek Exporter
+
+将从 DeepSeek 导出的对话数据 (JSON / ZIP) 转换为美观、可离线浏览的 HTML 文件，支持手机/电脑，并提供索引管理功能。
+
+## 主要特色：
+
+1. 导出对话为独立 HTML 文件，手机电脑通用
+2. 对话界面采用消息气泡，深度思考/网页搜索可折叠，并显示提问时间
+3. 支持渲染各种 Markdown 格式、数学公式、代码块、Mermaid 图表
+4. 设置提问侧边栏，便于快速定位
+5. 提供索引页面，方便管理对话
+
+## 配置条件：
+
+1. 确保电脑已安装 Python 3.7 或以上版本 (3.11最优)
+2. 使用标准库，无需额外安装第三方包
+
+## 初步体验：
+
+1. 项目分为四个独立程序，各有一个启动脚本 (启动.bat) 和示例文件 (如 example.json)
+2. 启动脚本内置程序说明，运行完毕即可查看效果
+3. 正式使用前建议移除所有示例文件
+
+## 正式使用：
+
+1. 从官网系统设置 -> 数据管理 -> 导出所有历史对话，获取 zip 压缩包
+2. 将压缩包放入 `更新检查程序` ，运行程序获得 updates.json
+3. 将 updates.json 放入 `对话整合程序` ，运行程序，手动筛选获得 integrate.json
+4. 将 integrate.json 放入 `JSON解析程序` ，运行程序获得独立 html 文件
+5. 选定一个根目录，移入 html 文件，并按文件夹分类
+6. 打开 `索引生成程序` 的 index_maker.py ，修改顶部路径配置，指向上一步的根目录
+7. 运行 index_maker.py ，获得 index.html
+8. 以上为建议的完整流程，可根据实际情况调整
+
+## 程序分工：
+
+| 程序目录 | 核心文件 | 作用 |
+|---------|----------|------|
+| `更新检查程序` | `update_checker.py` | 引入最新的对话数据 |
+| `对话整合程序` | `selector.py` | 将对话数据分类 |
+| `JSON解析程序` | `SingleLine.py` / `MultiLine.py` | 获得独立的html对话文件 |
+| `索引生成程序` | `index_maker.py` | 为所有html文件编制索引 |
+
+## 技术架构：
+
+1. 纯 Python，采用模块化设计
+2. 涉及的标准库：
+- **文件和目录操作**：os, pathlib, glob, shutil, tempfile, zipfile
+- **数据格式与编码**：json, html, re
+- **日期与时间**：datetime
+- **随机数生成**：random
+- **系统环境相关**：sys
+- **图形用户界面**：tkinter
+- **网络/URL处理**：urllib
+- **容器数据类型**：collections
+3. JSON 按固定格式解析(以下为示例)：
+```json
+[
+    {
+        "id": "550e8400-e29b-41d4-a716-446655440000",       # 对话的唯一标识
+        "title": "New Conversation",                        # 对话标题
+        "inserted_at": "2026-03-02T00:00:00.000000+08:00",  # 对话创建时间
+        "updated_at": "2026-03-02T00:00:00.000000+08:00",   # 最后更新时间
+        "mapping": {
+            "1": {                                          # 消息节点
+                "id": "1",
+                "parent": "root",
+                "children": ["2"],
+                "message": {
+                    "files": [],
+                    "model": "deepseek-reasoner",
+                    "inserted_at": "2026-03-02T00:00:00.000000+08:00",
+                    "fragments": [
+                        {
+                            "type": "REQUEST",
+                            "content": "Hello?"
+                        }
+                    ]
+                }
+            },
+            "2": {...},
+            "root": {
+                "id": "root",
+                "parent": "null",
+                "children": ["1"],
+                "message": null
+            }
+        }
+    }
+]
+```
+
+## 项目背景：
+
+刚接触 DeepSeek 时就对它爱不释手，使用也非常频繁。随着对话记录越拉越长，我开始担心对话数据会逐渐流失。官网能导出 json 文件，但不便浏览；在网上找了一些导出工具，总感觉不是很满意。
+
+于是，我决定做一个程序，能够解析导出的 json 文件为独立的 html 文件，尽量保持良好的阅读体验，JSON 解析程序应运而生。
+
+由于每次导出手动过滤重复文件太麻烦，所以我补充了更新检查程序。
+
+由于 html 文件布局需要不断完善，处于不稳定状态，相比之下，json 文件更适合长期保存，并且方便测试，所以我增加了对话整合程序。
+
+后来，看到其他 AI 产品有按项目分类对话的功能，我受到启发，想为 DeepSeek 弥补这一缺憾，于是做了索引生成程序。
+
+## 补充说明：
+
+- 此项目借助 DeepSeek 完成
+- 项目开源，供学习交流
+- 目前为4个独立程序，之后计划整合
